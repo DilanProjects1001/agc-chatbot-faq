@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Chatbot de Soporte con Base de Conocimiento</title>
+  <style>
+    :root {
+      --azul: #2563eb; --azul-osc: #1d4ed8; --azul-claro: #dbeafe;
+      --gris-fondo: #eef2f7; --gris-panel: #ffffff; --gris-borde: #d7dee8;
+      --texto: #1f2937; --texto-suave: #6b7280; --ok: #16a34a; --alerta: #ea580c;
+      --sombra: 0 12px 34px rgba(30, 58, 138, .18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #e8eef7 0%, #eef2f7 60%, #e3ebf6 100%);
+      color: var(--texto); min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .intro { max-width: 760px; margin: 26px auto 0; padding: 0 20px; text-align: center; }
+    .intro h1 { margin: 0 0 8px; font-size: 1.7rem; color: #0f2f6b; }
+    .intro p { margin: 0 auto 6px; color: var(--texto-suave); font-size: 1rem; max-width: 640px; }
+    .badge {
+      display: inline-block; margin-top: 8px; background: var(--azul-claro); color: var(--azul-osc);
+      border: 1px solid #bcd3fb; border-radius: 999px; padding: 5px 12px; font-size: .82rem; font-weight: 600;
+    }
+
+    /* ===== Widget de chat ===== */
+    .chat { width: 400px; max-width: 94vw; margin: 22px auto 30px; background: var(--gris-panel);
+      border: 1px solid var(--gris-borde); border-radius: 18px; box-shadow: var(--sombra);
+      display: flex; flex-direction: column; overflow: hidden; height: 600px; }
+    .chat-cab { background: linear-gradient(120deg, var(--azul), var(--azul-osc)); color: #fff;
+      padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .chat-cab .nombre { font-weight: 700; font-size: 1.02rem; }
+    .chat-cab .estado { font-size: .78rem; opacity: .9; display: flex; align-items: center; gap: 5px; }
+    .punto { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+
+    .mensajes { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      background: #f7f9fc; }
+    .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: .93rem; line-height: 1.45; }
+    .msg-bot { align-self: flex-start; background: #fff; border: 1px solid var(--gris-borde); border-bottom-left-radius: 5px; }
+    .msg-user { align-self: flex-end; background: var(--azul); color: #fff; border-bottom-right-radius: 5px; }
+    .msg-sistema { align-self: center; background: #fff4e6; border: 1px solid #ffd8a8; color: #9a4a00;
+      font-size: .84rem; text-align: center; max-width: 92%; }
+    .msg-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 7px; padding-top: 6px;
+      border-top: 1px dashed var(--gris-borde); font-size: .72rem; align-items: center; }
+    .conf { padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+    .conf-alta { background: #dcfce7; color: #15803d; }
+    .conf-media { background: #fef3c7; color: #b45309; }
+    .conf-baja { background: #fee2e2; color: #b91c1c; }
+    .fuente { color: var(--texto-suave); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 10px; background: #f7f9fc; }
+    .chip { background: #fff; border: 1px solid #bcd3fb; color: var(--azul-osc); border-radius: 999px;
+      padding: 7px 12px; font-size: .82rem; cursor: pointer; }
+    .chip:hover { background: var(--azul-claro); }
+
+    .chat-pie { border-top: 1px solid var(--gris-borde); padding: 10px 12px; background: #fff; }
+    .fila-input { display: flex; gap: 8px; align-items: center; }
+    .entrada { flex: 1; border: 1px solid var(--gris-borde); border-radius: 999px; padding: 11px 15px;
+      font-size: .95rem; font-family: inherit; outline: none; }
+    .entrada:focus { border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-claro); }
+    .btn-enviar { background: var(--azul); color: #fff; border: none; width: 44px; height: 44px;
+      border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
+    .btn-enviar:hover { background: var(--azul-osc); }
+    .btn-humano { width: 100%; margin-top: 8px; background: #fff; color: var(--azul-osc);
+      border: 1px solid var(--azul); border-radius: 10px; padding: 10px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .btn-humano:hover { background: var(--azul-claro); }
+
+    /* ===== Formulario de handoff ===== */
+    .form-humano { padding: 14px 16px; background: #fff; border-top: 1px solid var(--gris-borde); }
+    .form-humano h3 { margin: 0 0 4px; font-size: .98rem; color: #0f2f6b; }
+    .form-humano p { margin: 0 0 10px; font-size: .84rem; color: var(--texto-suave); }
+    .form-humano label { display: block; font-size: .8rem; font-weight: 600; color: var(--texto-suave); margin: 8px 0 4px; }
+    .form-humano input, .form-humano textarea { width: 100%; border: 1px solid var(--gris-borde);
+      border-radius: 8px; padding: 9px 11px; font-size: .9rem; font-family: inherit; }
+    .form-humano textarea { resize: vertical; min-height: 60px; }
+    .form-acciones { display: flex; gap: 8px; margin-top: 12px; }
+    .form-acciones .boton { flex: 1; border-radius: 8px; padding: 10px; font-size: .9rem; font-weight: 700; cursor: pointer; border: none; }
+    .boton-primario { background: var(--azul); color: #fff; }
+    .boton-primario:hover { background: var(--azul-osc); }
+    .boton-sec { background: #fff; color: var(--texto-suave); border: 1px solid var(--gris-borde) !important; }
+    .oculto { display: none; }
+
+    .pie { text-align: center; color: var(--texto-suave); font-size: .82rem; padding: 0 20px 26px; }
+    .pie code { background: #e6ecf5; padding: 2px 6px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class='intro'>
+    <h1>💬 Chatbot de Soporte con Base de Conocimiento</h1>
+    <p>
+      Asistente de soporte que <strong>responde con una base de conocimiento (FAQ)</strong>:
+      busca la mejor coincidencia, muestra su <strong>nivel de confianza</strong> y, si no está
+      seguro, <strong>escala automáticamente a un agente humano</strong>. Funciona sin conexión ni claves.
+    </p>
+    <span class='badge'>Demo · responde desde la FAQ (sin conexión)</span>
+  </div>
+
+  <!-- Widget de chat -->
+  <section class='chat' aria-label='Chat de soporte'>
+    <header class='chat-cab'>
+      <div class='avatar'>🤖</div>
+      <div>
+        <div class='nombre'>Asistente de Soporte</div>
+        <div class='estado'><span class='punto'></span> En línea · responde al instante</div>
+      </div>
+    </header>
+
+    <div id='mensajes' class='mensajes' aria-live='polite'></div>
+
+    <div id='chips' class='chips' aria-label='Preguntas rápidas'></div>
+
+    <!-- Pie con input o formulario de handoff -->
+    <div class='chat-pie'>
+      <div id='zonaInput'>
+        <form id='formChat' class='fila-input'>
+          <input id='entrada' class='entrada' type='text' autocomplete='off'
+            placeholder='Escribe tu pregunta...' aria-label='Mensaje' />
+          <button class='btn-enviar' type='submit' title='Enviar' aria-label='Enviar'>➤</button>
+        </form>
+        <button id='btnHumano' class='btn-humano' type='button'>🙋 Hablar con un humano</button>
+      </div>
+
+      <div id='formHumano' class='form-humano oculto'>
+        <h3>Hablar con un agente</h3>
+        <p>Déjanos tus datos y un agente te contactará.</p>
+        <label for='hNombre'>Nombre</label>
+        <input id='hNombre' type='text' placeholder='Tu nombre' />
+        <label for='hEmail'>Correo</label>
+        <input id='hEmail' type='email' placeholder='tucorreo@ejemplo.com' />
+        <label for='hMensaje'>¿En qué necesitas ayuda?</label>
+        <textarea id='hMensaje' placeholder='Describe tu problema...'></textarea>
+        <div class='form-acciones'>
+          <button id='hCancelar' class='boton boton-sec' type='button'>Cancelar</button>
+          <button id='hEnviar' class='boton boton-primario' type='button'>Enviar solicitud</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class='pie'>
+    Proyecto de portafolio · Widget de soporte con IA. El <strong>modo real</strong> con una LLM API
+    (compatible con OpenAI) será opcional (ver <code>.env.example</code>).
+  </div>
+
+  <script>
+    // ====== Interfaz del chat (solo UI en esta iteración) ======
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+
+      // Preguntas rápidas sugeridas.
+      var RAPIDAS = [
+        '¿Cómo restablecer mi contraseña?',
+        '¿Cuál es el horario de atención?',
+        '¿Cómo hago un reembolso?',
+        '¿Dónde veo mis facturas?'
+      ];
+
+      // Umbral de confianza: por debajo se escala a un humano.
+      var UMBRAL = 50;
+
+      // Base de conocimiento embebida (copia de faq.json) para que funcione al abrir
+      // el archivo directamente (file://). En init se intenta cargar faq.json y, si
+      // está disponible (p. ej. desplegado), reemplaza a esta copia.
+      var FAQS = [
+        { pregunta: '¿Cómo restablecer mi contraseña?', respuesta: 'Ve a la pantalla de inicio de sesión y pulsa «¿Olvidaste tu contraseña?». Ingresa tu correo y te enviaremos un enlace para crear una nueva contraseña. El enlace vence en 30 minutos.', etiquetas: ['contraseña', 'acceso', 'login', 'restablecer', 'olvide'] },
+        { pregunta: '¿Cuál es el horario de atención?', respuesta: 'Nuestro equipo atiende de lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00 (hora local). El chatbot está disponible las 24 horas.', etiquetas: ['horario', 'atención', 'disponibilidad', 'horas'] },
+        { pregunta: '¿Cómo hago un reembolso?', respuesta: 'Puedes solicitar un reembolso dentro de los 14 días posteriores a la compra desde «Mis pedidos» → «Solicitar reembolso». El dinero se acredita en 5 a 10 días hábiles al medio de pago original.', etiquetas: ['reembolso', 'devolución', 'dinero', 'pago', 'cancelar compra'] },
+        { pregunta: '¿Dónde veo mis facturas?', respuesta: 'Entra a tu cuenta y ve a «Facturación» → «Historial». Ahí puedes ver y descargar todas tus facturas en PDF.', etiquetas: ['factura', 'facturación', 'comprobante', 'pdf', 'descargar'] },
+        { pregunta: '¿Cómo cambio mi plan de suscripción?', respuesta: 'En «Cuenta» → «Suscripción» puedes subir o bajar de plan en cualquier momento. El cambio se aplica de inmediato y se ajusta el cobro de forma proporcional.', etiquetas: ['plan', 'suscripción', 'cambiar plan', 'upgrade', 'downgrade'] },
+        { pregunta: '¿Cómo cancelo mi suscripción?', respuesta: 'Ve a «Cuenta» → «Suscripción» → «Cancelar». Conservarás el acceso hasta el final del período ya pagado y no se realizarán cobros futuros.', etiquetas: ['cancelar', 'suscripción', 'baja', 'dar de baja'] },
+        { pregunta: '¿Qué métodos de pago aceptan?', respuesta: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard, American Express), transferencia bancaria y PayPal.', etiquetas: ['pago', 'tarjeta', 'paypal', 'transferencia', 'métodos'] },
+        { pregunta: '¿Cómo actualizo mis datos de facturación?', respuesta: 'En «Facturación» → «Datos fiscales» puedes editar tu nombre, dirección y datos fiscales. Los cambios se aplican en la siguiente factura emitida.', etiquetas: ['datos', 'facturación', 'dirección', 'datos fiscales', 'actualizar'] },
+        { pregunta: '¿Cuánto tarda el envío?', respuesta: 'El envío estándar tarda de 3 a 5 días hábiles. El envío exprés llega en 24 a 48 horas. Recibirás un correo con el número de seguimiento al despachar tu pedido.', etiquetas: ['envío', 'entrega', 'despacho', 'seguimiento', 'cuánto tarda'] },
+        { pregunta: 'La aplicación no carga, ¿qué hago?', respuesta: 'Prueba estos pasos: 1) actualiza la página o reinicia la app; 2) borra la caché del navegador; 3) verifica tu conexión. Si el problema continúa, pulsa «Hablar con un humano» y te ayudaremos.', etiquetas: ['error', 'no carga', 'falla', 'problema', 'técnico', 'app'] },
+        { pregunta: '¿Mis datos están seguros?', respuesta: 'Sí. Ciframos la información en tránsito y en reposo, no compartimos tus datos con terceros sin tu consentimiento y cumplimos con la normativa de protección de datos vigente.', etiquetas: ['seguridad', 'datos', 'privacidad', 'cifrado', 'protección'] }
+      ];
+
+      var STOP = { 'el': 1, 'la': 1, 'los': 1, 'las': 1, 'un': 1, 'una': 1, 'de': 1, 'del': 1, 'y': 1, 'o': 1, 'en': 1, 'a': 1, 'que': 1, 'es': 1, 'por': 1, 'para': 1, 'con': 1, 'se': 1, 'su': 1, 'mi': 1, 'me': 1, 'como': 1, 'cual': 1, 'donde': 1, 'cuanto': 1, 'cuando': 1, 'hago': 1, 'hacer': 1, 'quiero': 1, 'necesito': 1, 'puedo': 1, 'esta': 1, 'estan': 1, 'son': 1, 'al': 1, 'lo': 1, 'tu': 1, 'te': 1 };
+
+      function normalizar(t) {
+        return String(t).toLowerCase()
+          .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+          .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/ñ/g, 'n')
+          .replace(/[^\w\s]/g, ' ');
+      }
+      function tokenizar(t) {
+        return normalizar(t).split(/\s+/).filter(function (w) { return w.length > 2 && !STOP[w]; });
+      }
+      // Dos palabras coinciden si son iguales o comparten prefijo (tolera plurales/conjugaciones).
+      function coincide(a, b) {
+        if (a === b) return true;
+        var min = Math.min(a.length, b.length);
+        if (min >= 4 && a.slice(0, 5) === b.slice(0, 5)) return true;
+        return false;
+      }
+
+      // Retrieval: devuelve la mejor FAQ y una confianza 0-100.
+      function buscar(mensaje) {
+        var qt = tokenizar(mensaje);
+        if (qt.length === 0) return { faq: null, confianza: 0 };
+        var mejor = null, mejorMatches = 0;
+        FAQS.forEach(function (faq) {
+          var campo = tokenizar(faq.pregunta + ' ' + (faq.etiquetas || []).join(' '));
+          var matches = 0;
+          qt.forEach(function (q) {
+            if (campo.some(function (c) { return coincide(q, c); })) matches++;
+          });
+          if (matches > mejorMatches) { mejorMatches = matches; mejor = faq; }
+        });
+        var confianza = Math.round(mejorMatches / qt.length * 100);
+        return { faq: mejor, confianza: confianza };
+      }
+
+      function scrollAbajo() { var m = $('mensajes'); m.scrollTop = m.scrollHeight; }
+
+      function agregarMensaje(texto, clase) {
+        var div = document.createElement('div');
+        div.className = 'msg ' + clase;
+        div.textContent = texto;
+        $('mensajes').appendChild(div);
+        scrollAbajo();
+      }
+
+      // Añade un mensaje del bot con respuesta + pie de confianza y fuente.
+      function agregarRespuestaBot(texto, confianza, fuente) {
+        var div = document.createElement('div');
+        div.className = 'msg msg-bot';
+        var p = document.createElement('div');
+        p.textContent = texto;
+        div.appendChild(p);
+        if (confianza !== undefined) {
+          var meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          var etq = confianza >= 80 ? 'alta' : (confianza >= UMBRAL ? 'media' : 'baja');
+          meta.innerHTML = '<span class="conf conf-' + etq + '">Confianza ' + confianza + '%</span>' +
+            (fuente ? '<span class="fuente">Fuente: ' + fuente + '</span>' : '');
+          div.appendChild(meta);
+        }
+        $('mensajes').appendChild(div);
+        scrollAbajo();
+      }
+
+      function responder(mensaje) {
+        var r = buscar(mensaje);
+        if (!r.faq || r.confianza < UMBRAL) {
+          // Confianza baja: aviso + escalamiento automático a humano.
+          agregarRespuestaBot('No estoy seguro de tener la respuesta a eso. 🤔 Para no darte ' +
+            'información incorrecta, te conecto con un agente humano.', r.confianza, null);
+          mostrarFormHumano(true);
+          return;
+        }
+        agregarRespuestaBot(r.faq.respuesta, r.confianza, r.faq.pregunta);
+      }
+
+      function enviar(texto) {
+        var t = (texto !== undefined ? texto : $('entrada').value).trim();
+        if (!t) return;
+        agregarMensaje(t, 'msg-user');
+        $('entrada').value = '';
+        setTimeout(function () { responder(t); }, 300);
+      }
+
+      function pintarChips() {
+        var cont = $('chips');
+        RAPIDAS.forEach(function (p) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'chip'; b.textContent = p;
+          // Los chips envían la pregunta como mensaje y disparan el retrieval.
+          b.addEventListener('click', function () { enviar(p); });
+          cont.appendChild(b);
+        });
+      }
+
+      function mostrarFormHumano(mostrar) {
+        $('zonaInput').classList.toggle('oculto', mostrar);
+        $('formHumano').classList.toggle('oculto', !mostrar);
+        if (mostrar) {
+          agregarMensaje('Te conectamos con un agente. Completa el formulario abajo.', 'msg-sistema');
+        }
+      }
+
+      // Intenta cargar faq.json (si el navegador lo permite); si no, usa la copia embebida.
+      function cargarFAQ() {
+        try {
+          fetch('faq.json').then(function (r) { return r.json(); }).then(function (d) {
+            if (d && Array.isArray(d.faqs) && d.faqs.length) FAQS = d.faqs;
+          }).catch(function () { /* se mantiene la copia embebida */ });
+        } catch (e) { /* file:// sin fetch: se mantiene la copia embebida */ }
+      }
+
+      function iniciar() {
+        cargarFAQ();
+        // Saludo de bienvenida.
+        agregarMensaje('¡Hola! 👋 Soy el asistente de soporte. ¿En qué puedo ayudarte hoy? ' +
+          'Puedes escribir tu pregunta o tocar una de las sugerencias.', 'msg-bot');
+        pintarChips();
+
+        $('formChat').addEventListener('submit', function (e) { e.preventDefault(); enviar(); });
+        $('btnHumano').addEventListener('click', function () { mostrarFormHumano(true); });
+        $('hCancelar').addEventListener('click', function () { mostrarFormHumano(false); });
+        $('hEnviar').addEventListener('click', function () {
+          var nombre = $('hNombre').value.trim() || 'cliente';
+          mostrarFormHumano(false);
+          agregarMensaje('✅ Gracias, ' + nombre + '. Tu solicitud fue registrada; un agente te ' +
+            'contactará por correo lo antes posible.', 'msg-sistema');
+        });
+
+        // Deep-link: index.html?q=pregunta envía esa pregunta al abrir (útil para demos).
+        var q = null;
+        try { q = (new URLSearchParams(window.location.search).get('q') || '').trim(); } catch (e) { q = null; }
+        if (q) setTimeout(function () { enviar(q); }, 400);
+      }
+
+      document.addEventListener('DOMContentLoaded', iniciar);
+    })();
+  </script>
+</body>
+</html>

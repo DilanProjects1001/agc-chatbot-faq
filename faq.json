@@ -1,0 +1,71 @@
+{
+  "descripcion": "Base de conocimiento de ejemplo (FAQ) para el Chatbot de Soporte.",
+  "faqs": [
+    {
+      "id": "reset-password",
+      "pregunta": "¿Cómo restablecer mi contraseña?",
+      "respuesta": "Ve a la pantalla de inicio de sesión y pulsa «¿Olvidaste tu contraseña?». Ingresa tu correo y te enviaremos un enlace para crear una nueva contraseña. El enlace vence en 30 minutos.",
+      "etiquetas": ["contraseña", "acceso", "login", "restablecer", "olvide"]
+    },
+    {
+      "id": "horario",
+      "pregunta": "¿Cuál es el horario de atención?",
+      "respuesta": "Nuestro equipo atiende de lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00 (hora local). El chatbot está disponible las 24 horas.",
+      "etiquetas": ["horario", "atención", "disponibilidad", "horas"]
+    },
+    {
+      "id": "reembolso",
+      "pregunta": "¿Cómo hago un reembolso?",
+      "respuesta": "Puedes solicitar un reembolso dentro de los 14 días posteriores a la compra desde «Mis pedidos» → «Solicitar reembolso». El dinero se acredita en 5 a 10 días hábiles al medio de pago original.",
+      "etiquetas": ["reembolso", "devolución", "dinero", "pago", "cancelar compra"]
+    },
+    {
+      "id": "facturas",
+      "pregunta": "¿Dónde veo mis facturas?",
+      "respuesta": "Entra a tu cuenta y ve a «Facturación» → «Historial». Ahí puedes ver y descargar todas tus facturas en PDF.",
+      "etiquetas": ["factura", "facturación", "comprobante", "pdf", "descargar"]
+    },
+    {
+      "id": "cambiar-plan",
+      "pregunta": "¿Cómo cambio mi plan de suscripción?",
+      "respuesta": "En «Cuenta» → «Suscripción» puedes subir o bajar de plan en cualquier momento. El cambio se aplica de inmediato y se ajusta el cobro de forma proporcional.",
+      "etiquetas": ["plan", "suscripción", "cambiar plan", "upgrade", "downgrade"]
+    },
+    {
+      "id": "cancelar-suscripcion",
+      "pregunta": "¿Cómo cancelo mi suscripción?",
+      "respuesta": "Ve a «Cuenta» → «Suscripción» → «Cancelar». Conservarás el acceso hasta el final del período ya pagado y no se realizarán cobros futuros.",
+      "etiquetas": ["cancelar", "suscripción", "baja", "dar de baja"]
+    },
+    {
+      "id": "metodos-pago",
+      "pregunta": "¿Qué métodos de pago aceptan?",
+      "respuesta": "Aceptamos tarjetas de crédito y débito (Visa, Mastercard, American Express), transferencia bancaria y PayPal.",
+      "etiquetas": ["pago", "tarjeta", "paypal", "transferencia", "métodos"]
+    },
+    {
+      "id": "actualizar-datos",
+      "pregunta": "¿Cómo actualizo mis datos de facturación?",
+      "respuesta": "En «Facturación» → «Datos fiscales» puedes editar tu nombre, dirección y datos fiscales. Los cambios se aplican en la siguiente factura emitida.",
+      "etiquetas": ["datos", "facturación", "dirección", "datos fiscales", "actualizar"]
+    },
+    {
+      "id": "envio",
+      "pregunta": "¿Cuánto tarda el envío?",
+      "respuesta": "El envío estándar tarda de 3 a 5 días hábiles. El envío exprés llega en 24 a 48 horas. Recibirás un correo con el número de seguimiento al despachar tu pedido.",
+      "etiquetas": ["envío", "entrega", "despacho", "seguimiento", "cuánto tarda"]
+    },
+    {
+      "id": "soporte-tecnico",
+      "pregunta": "La aplicación no carga, ¿qué hago?",
+      "respuesta": "Prueba estos pasos: 1) actualiza la página o reinicia la app; 2) borra la caché del navegador; 3) verifica tu conexión. Si el problema continúa, pulsa «Hablar con un humano» y te ayudaremos.",
+      "etiquetas": ["error", "no carga", "falla", "problema", "técnico", "app"]
+    },
+    {
+      "id": "seguridad",
+      "pregunta": "¿Mis datos están seguros?",
+      "respuesta": "Sí. Ciframos la información en tránsito y en reposo, no compartimos tus datos con terceros sin tu consentimiento y cumplimos con la normativa de protección de datos vigente.",
+      "etiquetas": ["seguridad", "datos", "privacidad", "cifrado", "protección"]
+    }
+  ]
+}
